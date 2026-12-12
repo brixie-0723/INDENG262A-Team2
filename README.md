@@ -37,5 +37,5 @@ Check the saved results with `python -m unittest discover -s tests -v`.
 
 - **Part 1:** [Original report results](results/part1/part1_results.csv).
 - **Part 2:** [Bounds and warm-start tables](results/part2/).
-- **Part 3(a–e):** [Brianna’s benchmark CSV](results/part3/benchmark_runs.csv). Use the saved integer reference for (a) and the original runs for (b–e). For (d), plot incumbent and best bound against nodes using the three `S_r2_s201_CFL_*.csv` traces.
-- **Part 3(f):** [Utku’s 60-second runs](results/part3/part3f_scaling.csv). Plot nodes and time against site count on log y-axes, with `enum_2m` on the nodes plot.
+- **Part 3(a–e):** [Benchmark CSV](results/part3/benchmark_runs.csv). Use the saved integer reference for (a) and the original runs for (b–e). For (d), plot incumbent and best bound against nodes using the three `S_r2_s201_CFL_*.csv` traces.
+- **Part 3(f):** [60-second scaling runs](results/part3/part3f_scaling.csv). Plot nodes and time against site count on log y-axes, with `enum_2m` on the nodes plot.
