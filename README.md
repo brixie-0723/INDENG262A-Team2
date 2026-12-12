@@ -2,7 +2,7 @@
 
 INDENG 262A · Team 2 · Fall 2026
 
-We compare facility-location models in which each site can open, stay closed, or, in Track C, open at one of two sizes.
+We compare facility-location models in which each site can open, stay closed, or, in Track C, open at one of two sizes. See our final report (attached as PDF).
 
 ## Code
 
