@@ -25,7 +25,7 @@ python src/part3.py --output build/benchmark
 python src/part3_lp_scaling.py --part f --tl-f 60
 ```
 
-The scripts share an [instance generator](src/cfl_data.py) and [solver settings](src/cfl_model.py). Earlier implementations and retry scripts are in [src/extra](src/extra/); run those with `PYTHONPATH=src`. Exploratory notebooks are in [notebooks](notebooks/).
+The scripts share an [instance generator](src/cfl_data.py) and [solver settings](src/cfl_model.py). Earlier implementations and retry scripts are in [src/extra](src/extra/); run those with `PYTHONPATH=src`. 
 
 ## Saved results
 
