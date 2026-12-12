@@ -1,0 +1,20 @@
+[Scale |I|= 20 |J|=100 CFL   ] nodes=223 t=0.0625s opt=True
+[Scale |I|= 20 |J|=100 CFL+  ] nodes=15 t=0.1183s opt=True
+[Scale |I|= 20 |J|=100 CFL-C ] nodes=1007 t=0.1267s opt=True
+[Scale |I|= 20 |J|=100 CFL-C+] nodes=142 t=0.2164s opt=True
+[Scale |I|= 40 |J|=200 CFL   ] nodes=1821 t=1.0279s opt=True
+[Scale |I|= 40 |J|=200 CFL+  ] nodes=383 t=1.7545s opt=True
+[Scale |I|= 40 |J|=200 CFL-C ] nodes=10065 t=8.2638s opt=True
+[Scale |I|= 40 |J|=200 CFL-C+] nodes=274 t=1.9377s opt=True
+[Scale |I|= 60 |J|=300 CFL   ] nodes=9701 t=12.1225s opt=True
+[Scale |I|= 60 |J|=300 CFL+  ] nodes=544 t=7.0078s opt=True
+[Scale |I|= 60 |J|=300 CFL-C ] nodes=40162 t=49.4549s opt=True
+[Scale |I|= 60 |J|=300 CFL-C+] nodes=168 t=4.9732s opt=True
+[Scale |I|= 80 |J|=400 CFL   ] nodes=18262 t=24.4218s opt=True
+[Scale |I|= 80 |J|=400 CFL+  ] nodes=659 t=7.8206s opt=True
+[Scale |I|= 80 |J|=400 CFL-C ] nodes=41933 t=60.142s opt=False
+[Scale |I|= 80 |J|=400 CFL-C+] nodes=836 t=14.5825s opt=True
+[Scale |I|=100 |J|=500 CFL   ] nodes=41860 t=60.1669s opt=False
+[Scale |I|=100 |J|=500 CFL+  ] nodes=567 t=10.3379s opt=True
+[Scale |I|=100 |J|=500 CFL-C ] nodes=34274 t=60.1692s opt=False
+[Scale |I|=100 |J|=500 CFL-C+] nodes=883 t=35.2016s opt=True

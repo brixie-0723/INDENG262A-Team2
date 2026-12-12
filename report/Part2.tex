@@ -1,0 +1,264 @@
+\documentclass[letterpaper,10pt]{article}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\usepackage[dvipsnames]{xcolor}
+\usepackage{graphicx} 
+\usepackage{fancyhdr}
+\usepackage[misc]{ifsym}
+\usepackage{enumitem}
+\usepackage{tikz,tcolorbox}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{pgfplots}
+\pgfplotsset{width=10cm}
+\usepackage[margin=0.72in]{geometry}
+\usepackage{amsthm}
+\usepackage{mathtools}
+\usepackage{wasysym}
+\usepackage{listings}
+\lstset{columns=fullflexible}
+\usepackage{float}
+\usepackage{cancel}
+\usepackage{amssymb}
+\usepackage{exercise}
+\renewcommand\ExerciseName{Question~}
+\renewcommand\AnswerName{Answer to question}
+\renewcommand\ExerciseHeader{%
+  \noindent\parbox[t]{.18\textwidth}{%
+    \bfseries\large\ExerciseName\ExerciseHeaderNB\hfill}%
+  \parbox[t]{.72\textwidth}{%
+    \large%
+    \ExerciseHeaderTitle\ExerciseHeaderOrigin}%
+  \par\medskip
+}
+
+\lstset{
+    basicstyle=\selectfont\ttfamily,
+    language=Python,
+    keywordstyle=\color{blue},
+    commentstyle=\color{PineGreen},
+    stringstyle=\color{red},
+    showstringspaces=false,
+    breaklines=true
+}
+
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,
+    linkcolor=blue,
+    filecolor=blue,      
+    urlcolor=red}
+
+\usetikzlibrary{positioning,shapes.multipart}
+
+\tikzset{>=stealth,parent node/.style={rectangle split, rectangle split parts=2,align=left,text width=2.5cm,draw,node distance=1cm and 1cm}}
+
+\usepackage{epigraph}
+\setlength \epigraphwidth {12cm}
+\setlength \epigraphrule {0pt}
+\AtBeginDocument{\renewcommand {\epigraphflush}{center}}
+
+%\title{}
+%\author{}
+%\date{}
+
+\setlength{\headheight}{15pt}
+
+\pgfplotsset{compat=1.18}
+\usepackage{comment}
+
+\newtheorem{claim}{Claim}
+%\theoremstyle{definition}
+%\newtheorem{solution}{Solution}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% --- Visual Style Definitions ---
+\tikzset{
+  % 2) Square decision nodes & 3) Equal sizing (8mm)
+  decision/.style = {shape=rectangle, draw, align=center, minimum size=7mm, 
+                     top color=white, bottom color=red!30, font=\large},
+  % 3) Equal sizing (8mm) for chance nodes
+  chance/.style   = {shape=circle, draw, align=center, minimum size=7mm, 
+                     top color=white, bottom color=blue!20},
+  % 4) Lose the shading by replacing top/bottom color with fill=white
+  win/.style      = {shape=rectangle, align=center, fill=white},
+  % 5) Evident zero outcome branches (grayed out)
+  lose/.style     = {shape=rectangle, text=gray!80, align=center, fill=white}
+}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+
+\pagestyle{fancy}
+\fancyhead{} % clear all header fields
+\fancyhead[C]{\textbf{INDENG 262A -- Group Project}}
+%\fancyfoot[RO]{\today}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\input{titlepage.tex}
+
+\section*{Part 2}
+\begin{enumerate}[label=(\alph*)]
+    \item Following Part~1(c), write $(f_i,q_i,y_i)=(f_i^{(1)},q_i^{(1)},y_i^{(1)})$ for the base model and let $X_i \coloneq \{(\mathbf{x}_i, y_i) \in \mathbb{R}^{|J|} \times \{0,1\} \mid \sum_{j \in J} x_{ij} \leq q_i y_i, 0 \leq x_{ij} \leq d_j\ (j\in J)\}$ for all $i \in I$ and $\mathcal{X} \coloneq \prod_{i \in I} X_i$. Then, relaxing the demand constraints of (CFL) with multipliers $\boldsymbol{\lambda} \in \mathbb{R}^{|J|}$ yields
+    \begin{equation*}
+        w(\boldsymbol{\lambda}) = \min_{(\mathbf{x},\mathbf{y}) \in \mathcal{X}} \Bigg\{\underbrace{\sum_{j \in J} d_j\lambda_j + \sum_{i \in I}\left(f_i y_i + \sum_{j \in J}(c_{ij} - \lambda_j)x_{ij}\right)}_{\eqcolon L(\mathbf{x},\mathbf{y},\boldsymbol{\lambda})}\Bigg\} = \sum_{j \in J} d_j\lambda_j + \sum_{i \in I} v_i(\boldsymbol{\lambda})
+    \end{equation*}
+    which decomposes into $|I|$ problems $v_i(\boldsymbol{\lambda})$ for all $i \in I$ in a way that, if $y_i = 0$, then $\mathbf{x}_i = \mathbf{0}_{|J|}$ and hence $v_i(\boldsymbol{\lambda} | 0) = 0$; if $y_i = 1$, then $v_i(\boldsymbol{\lambda} | 1) = f_i + \min\{\sum_{j \in J}(c_{ij}-\lambda_j)x_{ij} \mid \sum_{j \in J} x_{ij} \leq q_i, 0 \leq x_{ij} \leq d_j\}$. Define $h_i(q,\boldsymbol{\lambda})$ as the minimum adjusted shipping cost in this expression for capacity $q$. Its negative is the maximum profit in a continuous knapsack with unit weights. By \textbf{Remark 5.3.3}, an optimal solution $\mathbf{x}_i(\boldsymbol{\lambda}\mid 1)$ visits customers in descending order of positive $\lambda_j-c_{ij}$ and ships $\min\{d_j,q_{\mathrm{remaining}}\}$ until capacity or profitable demand is exhausted. Comparing opening with closing gives
+    \[
+        v_i(\boldsymbol{\lambda})=\min\{0,f_i+h_i(q_i,\boldsymbol{\lambda})\},\qquad
+        y_i(\boldsymbol{\lambda})=\mathbf{1}\{f_i+h_i(q_i,\boldsymbol{\lambda})<0\},\qquad
+        \mathbf{x}_i(\boldsymbol{\lambda})=y_i(\boldsymbol{\lambda})\mathbf{x}_i(\boldsymbol{\lambda}\mid 1).
+    \]
+
+    In (CFL-C), the relaxation again decomposes into $|I|$ problems $v_i^\text{C}(\boldsymbol{\lambda})$ for all $i \in I$, in that, we run the same greedy continuous knapsack setup for all $i \in I$ separately for $q_i^{(1)}$ (small-size) and $q_i^{(2)}$ (large-size), which yields $v_i^\text{C}(\boldsymbol{\lambda}) = \min\{0, f_i^{(1)} + h_i(q_i^{(1)}, \boldsymbol{\lambda}), f_i^{(2)} + h_i(q_i^{(2)}, \boldsymbol{\lambda})\}$.
+
+    \item Observe that, for every fixed $(\mathbf{x},\mathbf{y}) \in \mathcal{X}$, $L(\mathbf{x},\mathbf{y},\boldsymbol{\lambda})$ is affine in $\boldsymbol{\lambda} \in \mathbb{R}^{|J|}$. Hence, $-w(\boldsymbol{\lambda}) = \sup_{(\mathbf{x},\mathbf{y}) \in \mathcal{X}} -L(\mathbf{x},\mathbf{y},\boldsymbol{\lambda})$ is convex by \textbf{Proposition~2.5.1(c)}, so $w(\cdot)$ is concave on $\mathbb{R}^{|J|}$. Given an optimal subproblem solution $(\mathbf{x}(\boldsymbol{\lambda}), \mathbf{y}(\boldsymbol{\lambda})) \in \mathcal{X}$, define $\mathbf{g}(\boldsymbol{\lambda}) \in \mathbb{R}^{|J|}$ as $g_j(\boldsymbol{\lambda}) \coloneq d_j - \sum_{i \in I} x_{ij}(\boldsymbol{\lambda})$ for all $j \in J$. Then, for every $\boldsymbol{\mu} \in \mathbb{R}^{|J|}$, we get
+    \begin{equation*}
+        w(\boldsymbol{\mu}) \leq L(\mathbf{x}(\boldsymbol{\lambda}), \mathbf{y}(\boldsymbol{\lambda}), \boldsymbol{\mu}) = w(\boldsymbol{\lambda}) + \sum_{j \in J}(\mu_j - \lambda_j)\left(d_j - \sum_{i \in I} x_{ij}(\boldsymbol{\lambda})\right) = w(\boldsymbol{\lambda}) + \mathbf{g}(\boldsymbol{\lambda})^\top(\boldsymbol{\mu} - \boldsymbol{\lambda}).
+    \end{equation*}
+    Thus, $\mathbf{g}(\boldsymbol{\lambda})$ is a supergradient of $w(\cdot)$ at $\boldsymbol{\lambda}$. An identical derivation holds for (CFL-C).
+
+    \item \textbf{Prediction.}
+    By Part~1(c) and Proposition~4.8.3, the optimal capped Lagrangian
+    bound equals LP$^+$ for (CFL). For (CFL-C), the discrete choice of
+    facility size can yield a stronger bound than LP$^+$.
+
+    \medskip
+    \noindent\textbf{Computational Results.}
+    We retained the shipment caps and initialized each $\lambda_j$ at
+    the minimum of $c_{ij}+f_i^{(k)}/q_i^{(k)}$ over sites and available
+    sizes. For the subgradient method of Section~4.9.2, we chose the
+    following adaptive step size:
+    \[
+        g_j^t=d_j-\sum_i x_{ij}^t,\qquad
+        \alpha_t=\pi_t\frac{T_t-w(\boldsymbol{\lambda}^t)}{\lVert \mathbf{g}^t\rVert_2^2},
+        \qquad
+        \boldsymbol{\lambda}^{t+1}=\boldsymbol{\lambda}^t+\alpha_t \mathbf{g}^t.
+    \]
+    Here $T_t=\max\{U,\,1.005b_t+1\}$, where $U$ is a greedy feasible
+    cost and $b_t$ is the best bound so far. We set $\pi_0=2$ and halved
+    it after 30 consecutive iterations without an improvement greater than $10^{-6}$. We report
+    the best bound $w_d$ over at most 1,800 iterations for S and 1,000 for L.
+
+    \begin{table}[htbp]
+        \centering
+        \small
+        \begin{tabular}{llrrrr}
+            \hline
+            Family & Model & LP & LP$^+$ & $w_d$ & IP incumbent \\
+            \hline
+            S & (CFL)   & 54,579.45  & 55,907.72  & 55,907.46  & 57,298.29  \\
+              & (CFL-C) & 46,084.75  & 50,751.86  & 51,673.11  & 52,712.35  \\
+            L & (CFL)   & 160,580.70 & 193,472.04 & 193,460.66 & 194,566.00 \\
+              & (CFL-C) & 135,583.52 & 188,975.12 & 190,162.33 & 191,167.77 \\
+            \hline
+        \end{tabular}
+        \caption{Bounds for S (seed 201, ratio 2) and L (seed 203, ratio 8).
+        IP incumbents are the best feasible costs found within 60 seconds
+        for S and 120 seconds for L.}
+        \label{tab:part2c-bounds}
+    \end{table}
+
+    \noindent\textbf{Analysis.}
+    The best subgradient bound exceeded the ordinary LP bound in all
+    36 cases. For the four rows in Table~\ref{tab:part2c-bounds}, it was 0.53--2.43\% below the reported IP incumbent.
+    For (CFL), it came within 0.007\% of LP$^+$ in all 18 cases.
+    For (CFL-C), it exceeded LP$^+$ in 15 of 18 cases. The three
+    exceptions were all family L instances with ratio 2, where the
+    shortfall was at most 2.54 cost units.
+
+
+    \item \textbf{Prediction.} Removing $x_{ij}\leq d_j$ lets a facility send its entire capacity to one customer when that customer has the lowest adjusted shipping cost and that cost is negative. The facility can then earn the same per-unit cost reduction even after it has covered the customer's demand. We therefore expect a weaker Lagrangian bound. For capped (CFL), we expect to reach the dual optimum sooner by starting with the LP$^+$ demand multipliers. By Part 1(c), restoring demand to the capped site hulls gives exactly the LP$^+$ relaxation, so its optimal demand multipliers are already optimal for the capped dual.
+
+    \textbf{Computational Results.} Without the caps, we used $\pi_0=0.5$ and $T_t=b_t+\max\{50,0.01|b_t|\}$.
+    \begin{table}[H]
+    \centering\small
+    \setlength{\tabcolsep}{5pt}
+    \begin{tabular}{lllrrrr}
+    \hline
+     & & & & Default start & \multicolumn{2}{c}{LP$^+$ start} \\
+    Family & Model & Caps & Dual optimum & Best & First & Best \\
+    \hline
+    S & (CFL)   & Retained & 55,907.72 & 55,907.46 & 55,907.72 & 55,907.72 \\
+    S &    & Removed  & 54,579.45 & 54,507.88 & 39,264.68 & 50,813.06 \\
+    S & (CFL-C) & Retained & 51,673.31 & 51,673.11 & 50,751.86 & 51,380.55 \\
+    S &  & Removed  & 46,084.75 & 46,084.75 &  4,690.45 &  7,783.69 \\
+    \hline
+    L & (CFL)   & Retained & 193,472.04 & 193,460.66 & 193,472.04 & 193,472.04 \\
+    L &   & Removed  & 160,580.70 & 160,580.70 & $-222{,}826.59$ & $-143{,}176.06$ \\
+    L & (CFL-C) & Retained & 190,163.80 & 190,162.33 & 188,975.12 & 188,975.12 \\
+    L & & Removed  & 135,583.52 & 135,583.52 & $-985{,}450.92$ & $-688{,}578.56$ \\
+    \hline
+    \end{tabular}
+    \caption{Representative results for family S (seed 201, capacity ratio 2) and family L (seed 203, capacity ratio 8). Default runs used up to 1,800 iterations for S and 1,000 for L. LP$^+$ starts used up to 150 iterations.}
+    \end{table} 
+
+    \textbf{Comparison with LP and IP.} Across both families, all three seeds, and all three capacity ratios, the uncapped dual optimum equaled the ordinary LP bound for both models. The default start reached this value in 25 of 36 cases and came within $0.75\%$ in the remaining 11. For the S instance shown, the IP optima were $57{,}298.29$ for (CFL) and $52{,}712.35$ for (CFL-C). For the L instance, combining the verified lower bounds with the incumbents in Table~\ref{tab:part2c-bounds} gives IP intervals of $[193{,}676.14,194{,}566.00]$ and $[190{,}163.80,191{,}167.77]$, respectively, rounded to cents.
+
+    \textbf{Analysis.} Proposition~4.8.3 derives the LP dual from the Lagrangian, and Theorem~3.6.2 gives equality of the primal and dual LP values. Since a linear objective has the same minimum over a site's feasible set and its convex hull, we can convexify each site before restoring demand. For (CFL), the capped hull includes the links $x_{ij}\leq d_jy_i$, giving the LP$^+$ bound. Removing the caps gives the ordinary LP bound. For (CFL-C), the capped hull bounds shipments separately for each module size and gave a stronger bound than the aggregate LP$^+$ relaxation in 16 of 18 instances.
+
+    \textbf{Starting at the LP$^+$ multipliers.} With the caps retained, the first evaluation attained the dual optimum in all 18 (CFL) instances. For (CFL-C), the first evaluation equaled LP$^+$, and six runs improved on that value. In the S example, the bound rose from $50{,}751.86$ to $51{,}380.55$. With the caps removed, all 36 LP$^+$ starts remained below the uncapped optimum throughout their runs (at most 150 iterations). The negative bounds in the L example illustrate why the starting multipliers matter: at those prices, shipping excess units to a customer with negative adjusted cost drove the Lagrangian value below zero.
+    
+    
+    
+    \item \textbf{Prediction.} Retaining total capacity coverage can strengthen the Lagrangian bound because it excludes openings that cannot cover demand. Let $D=\sum_{j\in J}d_j$. Summing the demand and capacity constraints in the LP relaxation of (CFL) yields \(D=\sum_{j\in J}\sum_{i\in I}x_{ij}=\sum_{i\in I}\sum_{j\in J}x_{ij}\leq\sum_{i\in I}q_i y_i\). Thus the aggregate capacity inequality $\sum_i q_i y_i\geq D$ is implied by the original LP relaxation.
+
+    After relaxing the demand constraints as in (a), let $a_i(\boldsymbol\lambda)=f_i+h_i(q_i,\boldsymbol\lambda)$, with $h_i$ as defined in (a). Since the shipping subproblems are solved greedily as in (a), adding the aggregate capacity constraint reduces the Lagrangian problem to
+    \[
+    \widetilde w(\boldsymbol\lambda)=\sum_jd_j\lambda_j+
+    \min\left\{\sum_i a_i(\boldsymbol\lambda)y_i:
+    \sum_iq_i y_i\geq D,\ y_i\in\{0,1\}\right\}.
+    \]
+    This is a 0--1 minimum-knapsack covering problem, equivalent to the standard 0--1 knapsack in Definition~5.1.2 by complementing the binary variables ($z_i=1-y_i$) and maximizing $\sum_i a_i z_i$ subject to $\sum_i q_i z_i\leq \sum_iq_i-D$. The covering minimum is $\sum_i a_i$ minus this maximum. Items with $a_i\leq0$ may be fixed at $z_i=0$. For Track C, the corresponding multiple-choice covering knapsack minimizes $\sum_i\sum_{k=1}^2 a_i^{(k)}(\boldsymbol\lambda)y_i^{(k)}$ subject to $\sum_i\sum_{k=1}^2q_i^{(k)}y_i^{(k)}\geq D$ and $y_i^{(1)}+y_i^{(2)}\leq1$, with $y_i^{(k)}\in\{0,1\}$, where $a_i^{(k)}(\boldsymbol\lambda)=f_i^{(k)}+h_i(q_i^{(k)},\boldsymbol\lambda)$.
+    
+    Following the subgradient framework of (c), we initialize the covering relaxation at the original run's best multiplier and solve each 0--1 knapsack exactly by integer-capacity dynamic programming. Let $w_d$ and $\widetilde w_d$ denote the best observed bounds without and with the aggregate constraint, respectively; the shipment bounds $x_{ij}\leq d_j$ are retained.
+    
+    \begin{table}[htbp]
+    \centering
+    \small
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{llrrrr}
+    \hline
+    Family & Model & $w_d$ & $\widetilde w_d$ & $\widetilde w_d-w_d$ & UB \\
+    \hline
+    S & (CFL)   & 55,907.46 & 56,318.71 & +411.25 & 57,298.29 \\
+    S & (CFL-C) & 51,673.11 & 52,475.89 & +802.79 & 52,712.35 \\
+    L & (CFL)   & 193,460.66 & 193,460.80 & +0.14 & 197,154.70 \\
+    L & (CFL-C) & 190,162.33 & 190,528.47 & +366.13 & 196,238.89 \\
+    \hline
+    \end{tabular}
+    \caption{Best observed Lagrangian lower bounds with and without aggregate capacity coverage. Family S: seed 201, ratio 2; family L: seed 203, ratio 8. UB denotes the feasible primal cost reported in the separate (e) run. Gains are computed before rounding.}
+    \label{tab:part2e-knapsack}
+    \end{table}
+    
+    The inequality does not change the original LP bound because it follows from demand and capacity jointly. After demand is dualized, that implication is lost, so the unstrengthened subproblem may open facilities with total capacity below $D$. Enforcing coverage excludes these decisions, giving $\widetilde w(\boldsymbol\lambda)\geq w(\boldsymbol\lambda)$ for every fixed multiplier. Table~\ref{tab:part2e-knapsack} shows a stronger observed bound in all four representative cases, with a gain of only 0.14 for (CFL) on L.
+
+
+\end{enumerate}
+
+%\newpage
+%\appendix
+%\subsection*{Appendix}
+\subsubsection*{Plan for Part 3, Consistency Checks, and Acknowledgments}
+%====================================================================
+\paragraph{Plan for Part 3.} We will implement \texttt{Team2\_Part3.py} to run all nine Gurobi parameter settings across Families S and L for (CFL), (CFL$^+$), (CFL-C), and (CFL-C$^+$), exporting CSV tables and figures: (a) LP gap vs.\ ratio analysis with a 2-site analytical example; (b) \texttt{Heuristics=0.05} vs.\ plain B\&B (\textbf{Theorem 5.3.1}); (c) \texttt{VarBranch = 2,3} (\textbf{Remark 5.3.5}) plus a greedy+LP MIP start; (d) \texttt{MIPFocus = 1,3} with a Gurobi callback plotting incumbent/best-bound vs.\ nodes and an analytical $y_i=0$ vs.\ $y_i=1$ dive argument; (e) \texttt{Cuts = 2} vs.\ \texttt{Cuts = 0, ImpliedCuts = 2} examining cover cuts (\textbf{Section~5.6.2}) and root-bound vs.\ time tradeoffs (\textbf{Remark~5.5.9}); and (f) log-scale scaling plots for $|I| \in \{20,40,60,80,100\}$ alongside $2^{|I|}$.
+
+\paragraph{Consistency Checks.} The assertions in \texttt{Team2\_Part2.py} compare the observed uncapped bound with LP, $w_d$ and $\widetilde w_d$ with the feasible IP incumbent, and $\widetilde w_d$ with $w_d$ (tolerance $10^{-2}$ for the last comparison). For (CFL) they also check $w(\boldsymbol{\lambda}^{+})=z_{\mathrm{LP}}^{+}$ within $10^{-2}$, where $\boldsymbol{\lambda}^{+}$ denotes the optimal LP$^+$ demand multipliers.
+
+\subsubsection*{Group Contributions}
+\begin{itemize}[noitemsep]
+    \item The group worked collaboratively to develop and solve the mathematical formulations by hand before collectively reviewing the final results and report.
+    \item Brianna worked on Part (d). 
+    \item Jiho worked on Part (c).
+    \item Chuyun worked on Part (e).
+    \item Utku worked on the Lagrangian relaxation formulations of Part (a), and the concavity proof of Part (b).
+\end{itemize}
+
+\subsubsection*{Acknowledgment of AI Usage}
+We used OpenAI ChatGPT (GPT 6) and Google Gemini (3 Pro) to draft and debug code and format the LaTeX report. ChatGPT also helped run and check Part~2(d), review the report, and reproduce the representative bounds in (e). SciPy/HiGHS supplied additional LP and IP bounds for family L. All mathematical formulations, proofs, and computational results were independently derived or verified by the group. We also consulted the course lecture notes (A.\ Atamtürk, \emph{A Graduate Course in Mathematical Optimization}, 2026) for guidance on formulations.
+
+\paragraph{Sources and References.}
+(1) A.\ Atamtürk, \emph{A Graduate Course in Mathematical Optimization}, UC Berkeley, 2026, and starter files \texttt{cfl\_data.py}, \texttt{cfl\_model.py};
+(2) B.\ T.\ Polyak, ``Minimization of unsmooth functionals,'' \emph{USSR Computational Mathematics and Mathematical Physics}, 9(3):14--29, 1969 (Polyak step size);
+(3) M.\ Held, P.\ Wolfe, and H.\ P.\ Crowder, ``Validation of subgradient optimization,'' \emph{Mathematical Programming}, 6:62--88, 1974 (upper-bound target and $\pi_t$-halving schedule);
+(4) M.\ L.\ Fisher, ``The Lagrangian relaxation method for solving integer programming problems,'' \emph{Management Science}, 27(1):1--18, 1981 (subgradient implementation for Lagrangian duals).
+
+\end{document}

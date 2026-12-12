@@ -1,0 +1,297 @@
+\documentclass[letterpaper,10pt]{article}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\usepackage{graphicx} 
+\usepackage{fancyhdr}
+\usepackage[misc]{ifsym}
+\usepackage{enumitem}
+\usepackage{tikz,tcolorbox}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{pgfplots}
+\pgfplotsset{width=10cm}
+\usepackage[margin=0.72in]{geometry}
+\usepackage{amsthm}
+\usepackage{mathtools}
+\usepackage{wasysym}
+\usepackage{listings}
+\lstset{columns=fullflexible}
+\usepackage{float}
+\usepackage{cancel}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{amssymb}
+\usepackage{exercise}
+\renewcommand\ExerciseName{Question~}
+\renewcommand\AnswerName{Answer to question}
+\renewcommand\ExerciseHeader{%
+  \noindent\parbox[t]{.18\textwidth}{%
+    \bfseries\large\ExerciseName\ExerciseHeaderNB\hfill}%
+  \parbox[t]{.72\textwidth}{%
+    \large%
+    \ExerciseHeaderTitle\ExerciseHeaderOrigin}%
+  \par\medskip
+}
+
+\lstset{
+    basicstyle=\selectfont\ttfamily,
+    language=Python,
+    keywordstyle=\color{blue},
+    commentstyle=\color{PineGreen},
+    stringstyle=\color{red},
+    showstringspaces=false,
+    breaklines=true
+}
+
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,
+    linkcolor=blue,
+    filecolor=blue,      
+    urlcolor=red}
+
+\usetikzlibrary{positioning,shapes.multipart}
+
+\tikzset{>=stealth,parent node/.style={rectangle split, rectangle split parts=2,align=left,text width=2.5cm,draw,node distance=1cm and 1cm}}
+
+\usepackage{epigraph}
+\setlength \epigraphwidth {12cm}
+\setlength \epigraphrule {0pt}
+\AtBeginDocument{\renewcommand {\epigraphflush}{center}}
+
+%\title{}
+%\author{}
+%\date{}
+
+\setlength{\headheight}{15pt}
+
+\pgfplotsset{compat=1.18}
+\usepackage{comment}
+
+\newtheorem{claim}{Claim}
+%\theoremstyle{definition}
+%\newtheorem{solution}{Solution}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% --- Visual Style Definitions ---
+\tikzset{
+  % 2) Square decision nodes & 3) Equal sizing (8mm)
+  decision/.style = {shape=rectangle, draw, align=center, minimum size=7mm, 
+                     top color=white, bottom color=red!30, font=\large},
+  % 3) Equal sizing (8mm) for chance nodes
+  chance/.style   = {shape=circle, draw, align=center, minimum size=7mm, 
+                     top color=white, bottom color=blue!20},
+  % 4) Lose the shading by replacing top/bottom color with fill=white
+  win/.style      = {shape=rectangle, align=center, fill=white},
+  % 5) Evident zero outcome branches (grayed out)
+  lose/.style     = {shape=rectangle, text=gray!80, align=center, fill=white}
+}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+
+\pagestyle{fancy}
+\fancyhead{} % clear all header fields
+\fancyhead[CO,C]{\textbf{INDENG 262A -- Group Project}}
+%\fancyfoot[RO]{\today}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\input{titlepage.tex}
+
+\section*{Part 1}
+
+\begin{enumerate}[label=(\alph*)]
+    \item Let $I$ be the set of candidate facilities and $J$ the set of customers, with (small-size) fixed setup costs $f_i^{(1)}$, capacities $q_i^{(1)}$, customer demands $d_j$, and shipping costs $c_{ij}$ for all $i \in I$ and $j \in J$.
+
+    \textbf{Base Model}: Let the decision variables be defined as
+    \begin{gather*}
+        y_i^{(1)} \coloneq \begin{cases}
+            1 & \text{If facility $i \in I$ is opened (small-size).} \\
+            0 & \text{Otherwise.}
+        \end{cases} \\
+        x_{ij} \coloneq \text{ The amount shipped from facility $i \in I$ to customer $j \in J$.}
+    \end{gather*}
+    Then, the base model (\ref{mdl:CFL}) is
+    \begin{align*}
+        z_{\mathrm{IP}}^*(\mathrm{CFL}) \coloneq \min \quad& \sum_{i \in I} f_i^{(1)} y_i^{(1)} + \sum_{i \in I}\sum_{j \in J} c_{ij} x_{ij} \tag{CFL}\label{mdl:CFL} \\
+        \text{s.t.} \quad& \begin{array}{lrlr}
+            \displaystyle\sum_{i \in I} x_{ij} = d_j & \forall j \in J &\qquad \displaystyle\sum_{j \in J} x_{ij} \leq q_i^{(1)} y_i^{(1)} & \forall i \in I
+        \end{array} \\
+        & y_i \in \{0,1\};\ x_{ij} \geq 0 & \forall i \in I, j \in J
+    \end{align*}
+    
+    \textbf{Extension Track C}: Since each facility $i \in I$ may remain closed, opened small-size (with capacity $q_i^{(1)}$ and fixed setup cost $f_i^{(1)}$), or opened large-size (with capacity $q_i^{(2)}$ and fixed setup cost $f_i^{(2)}$), we introduce decision variables 
+    \begin{equation*}
+        y_i^{(2)} \coloneq \begin{cases}
+            1 & \text{If facility $i \in I$ is opened (large-size).} \\
+            0 & \text{Otherwise.}
+        \end{cases}
+    \end{equation*}
+    Then, the extended model (\ref{mdl:CFL-C}) is
+    \begin{align*}
+        z_{\mathrm{IP}}^*(\text{CFL-C}) \coloneq \min \quad& \sum_{i \in I}\left(f_i^{(1)} y_i^{(1)} + {\color{red}f_i^{(2)} y_i^{(2)}}\right) + \sum_{i \in I}\sum_{j \in J} c_{ij} x_{ij} \tag{CFL-C}\label{mdl:CFL-C} \\
+        \text{s.t.} \quad& \begin{array}{lrlr}
+            \displaystyle\sum_{i \in I} x_{ij} = d_j & \forall j \in J &\qquad \displaystyle\sum_{j \in J} x_{ij} \leq q_i^{(1)} y_i^{(1)} + {\color{red}q_i^{(2)} y_i^{(2)}} & \forall i \in I \\
+            {\color{red}y_i^{(1)} + y_i^{(2)}} \leq {\color{red}1} & \forall i \in I
+        \end{array} \\
+        & y_i^{(1)}, {\color{red}y_i^{(2)}} \in \{0,1\};\ x_{ij} \geq 0 & \forall i \in I, j \in J
+    \end{align*}
+    %Assuming $f_i^{(1)} \leq f_i^{(2)}$ and $q_i^{(1)} \leq q_i^{(2)}$ for all $i \in I$, we can map every feasible solution $(\mathbf{x}, \mathbf{y})$ of (\ref{mdl:CFL}) to a feasible solution $(\mathbf{x}, \mathbf{y}, \mathbf{0}_{|I|})$ of (\ref{mdl:CFL-C}) with identical cost. Therefore, we must have $z^*_{\mathrm{C}} \leq z^*$.
+
+    \item %We formulate relaxations of the base model by relaxing binary opening variables $y_i \in \{0,1\}$ ($i \in I$) to be continuous instead. Similarly, for the extension, we relax binary variables $y_i^1 \in \{0,1\}$ (small) and $y_i^2 \in \{0,1\}$ (large) for each $i \in I$ to be continuous.
+    
+    \textbf{Strengthening} (\ref{mdl:CFL}) \textbf{to} (CFL$^+$): Having been inspired by the strength of disaggregate vs aggregate formulation of the (UFL), we add the following disaggregated inequalities to (\ref{mdl:CFL}) and obtain (CFL$^+$)
+    \begin{equation}\label{eq:CFL+}
+        x_{ij} \leq d_j y_i \qquad \forall i \in I, j \in J
+    \end{equation}
+    %Observe that, for any integer feasible solution $(\mathbf{x}, \mathbf{y})$ of (\ref{mdl:CFL}) and $(i,j) \in I \times J$, if $y_i = 0$, the capacity and the non-negativity constraints imply that $x_{ij} = 0 = d_j y_i$. If $y_i = 1$, the demand and the non-negativity constraints imply that $x_{ij} \leq d_j = d_j y_i$. Thus, (\ref{eq:CFL+}) are valid inequalities for every integer feasible solution of (\ref{mdl:CFL}).
+
+    \textbf{Strengthening} (\ref{mdl:CFL-C}) \textbf{to} (CFL-C$^+$): Similarly, we add the modular disaggregated inequalities to (\ref{mdl:CFL-C}) and obtain (CFL-C$^+$)
+    \begin{equation}\label{eq:CFL-C+}
+        x_{ij} \leq d_j\left(y_i^{(1)} + y_i^{(2)}\right) \qquad \forall i \in I, j \in J
+    \end{equation}
+    %Observe that, for any integer feasible solution $(\mathbf{x}, \mathbf{y}^{(1)}, \mathbf{y}^{(2)})$ of (\ref{mdl:CFL-C}) and $(i,j) \in I \times J$, we have $y_i^{(1)} + y_i^{(2)} \in \{0,1\}$. Therefore, if $y_i^{(1)} + y_i^{(2)} = 0$, then $y_i^{(1)} = 0 = y_i^{(2)}$ and the capacity and the non-negativity constraints imply that $x_{ij} = 0 = d_j\left(y_i^{(1)} + y_i^{(2)}\right)$. If $y_i^{(1)} + y_i^{(2)} = 1$, then the demand and the non-negativity constraints imply that $x_{ij} \leq d_j = d_j\left(y_i^{(1)} + y_i^{(2)}\right)$. Thus, (\ref{eq:CFL-C+}) are valid inequalities for every integer feasible solution of (\ref{mdl:CFL-C}).
+
+    \textbf{Valid Inequalities \& Cutting Planes}: Let $F_{\mathrm{CFL}}$ and $F_{\text{CFL-C}}$ denote the integer feasible regions, and let $P_{\mathrm{CFL}}$ and $P_{\text{CFL-C}}$ denote their LP relaxations. The strengthened feasible regions are denoted by $F_{\mathrm{CFL}^+}$ and $F_{\text{CFL-C}^+}$, and $P_{\mathrm{CFL}^+}$ and $P_{\text{CFL-C}^+}$. 
+
+    The disaggregated inequalities are valid for both integer models. For any integer feasible solution $(\mathbf{x}, \mathbf{y})$ of (\ref{mdl:CFL}) and $(i,j) \in I \times J$, if $y_i = 0$, the capacity and the non-negativity constraints give $x_{ij} = 0 = d_j y_i$; if $y_i = 1$, the demand constraints give $x_{ij} \leq d_j = d_j y_i$. Similarly, for any integer feasible solution $(\mathbf{x}, \mathbf{y}^{(1)}, \mathbf{y}^{(2)})$ of (\ref{mdl:CFL-C}) and $(i,j) \in I \times J$, since $y_i^{(1)} + y_i^{(2)} \in \{0,1\}$, $x_{ij} \leq d_j\left(y_i^{(1)} + y_i^{(2)}\right)$ holds in either configuration. Hence, we have
+    \begin{equation*}
+        F_{\mathrm{CFL}} = F_{\mathrm{CFL}^+} \subseteq P_{\mathrm{CFL}^+} \subseteq P_{\mathrm{CFL}}, \qquad
+        F_{\text{CFL-C}} = F_{\text{CFL-C}^+} \subseteq P_{\text{CFL-C}^+} \subseteq P_{\text{CFL-C}}
+    \end{equation*}
+    and the corresponding objective values satisfy
+    \begin{equation*}
+        z_{\mathrm{LP}}^*(\mathrm{CFL}) \leq z_{\mathrm{LP}}^*(\mathrm{CFL}^+) \leq z_{\mathrm{IP}}^*(\mathrm{CFL}) = z_{\mathrm{IP}}^*(\mathrm{CFL}^+), \qquad z_{\mathrm{LP}}^*(\text{CFL-C}) \leq z_{\mathrm{LP}}^*(\text{CFL-C}^+) \leq z_{\mathrm{IP}}^*(\text{CFL-C}) =  z_{\mathrm{IP}}^*(\text{CFL-C}^+)
+    \end{equation*}
+    To show that the second inclusions can be strict, consider $I = \{1,2\} = J$ with $d_1 = 1 = d_2$ and
+    $q_1^{(1)} = 2 = q_2^{(1)}$. For (\ref{mdl:CFL}), take
+    \begin{equation*}
+        y_1^{(1)} = \frac{1}{2} = y_2^{(1)}, \qquad \mathbf{x} = \begin{bmatrix}
+            1 & 0 \\
+            0 & 1
+        \end{bmatrix}
+    \end{equation*}
+    This point satisfies the constraints of the LP relaxation $P_{\mathrm{CFL}}$, but violates constraint $x_{11} \leq d_1y_1^{(1)}$ of $P_{\mathrm{CFL}^+}$.
+    
+    For (\ref{mdl:CFL-C}), take
+    \begin{equation*}
+        y_1^{(1)} = \frac{1}{2} = y_2^{(1)}, \qquad y_1^{(2)} = 0 = y_2^{(2)}, \qquad \mathbf{x} = \begin{bmatrix}
+            1 & 0 \\
+            0 & 1
+        \end{bmatrix}
+    \end{equation*}
+    This point satisfies the constraints of the LP relaxation $P_{\text{CFL-C}}$ but violates constraint $x_{11} \leq d_1\left(y_1^{(1)} + y_1^{(2)}\right)$ of $P_{\text{CFL-C}^+}$. Thus, we have
+    \begin{equation*}
+        P_{\mathrm{CFL}^+}\subsetneq P_{\mathrm{CFL}}, \qquad P_{\text{CFL-C}^+}\subsetneq P_{\text{CFL-C}}
+    \end{equation*}
+
+    \item We claim that
+    \begin{claim}
+        \begin{equation*}
+            P \coloneq \left\{(\mathbf{x},y) \in \mathbb{R}^{|J|} \times \{0,1\} : \sum_{j \in J} x_j \leq qy,\ 0 \leq x_j \leq {\color{red}d_j}y \quad \forall j \in J\right\}
+        \end{equation*}
+        is equal to $\operatorname{conv}(X)$.
+    \end{claim}
+    \begin{proof}
+        We prove the above statement by showing both inclusions.
+        \begin{itemize}
+            \item \textbf{($\boldsymbol{\Rightarrow}$) $\boldsymbol{\operatorname{conv}(X) \subseteq P}$:} Since $P$ is defined by linear inequalities (i.e., intersection of half-spaces), it is convex. Pick any $(\mathbf{x},y) \in X$.
+            
+            If $y=0$, the capacity constraint implies that $x_j = 0$ for all $j \in J$. Thus, $x_j \leq d_jy = 0$, and all constraints of $P$ are satisfied.
+            
+            If $y=1$, we have $0 \leq x_j \leq d_j = d_jy$ for all $j \in J$, and $\sum_{j \in J} x_j \leq q = qy$. Thus, all constraints of $P$ are satisfied.
+            
+            Therefore, $X \subseteq P$.
+            
+            Since $P$ is convex and contains $X$, by the definition of the convex hull as the smallest convex set containing $X$, we have $\operatorname{conv}(X)\subseteq P$.
+
+            \item \textbf{($\boldsymbol{\Leftarrow}$) $\boldsymbol{P \subseteq \operatorname{conv}(X)}$:} Pick any $(\mathbf{x},y) \in P$. If $y = 0$, the capacity constraint implies $x_j = 0$ for all $j \in J$. Thus, $(\mathbf{x},y) = (\mathbf{0}_{|J|},0) \in X\subseteq\operatorname{conv}(X)$.
+            
+            If $y = 1$, all constraints are equivalent to those in $X$.
+            Thus, $(\mathbf{x},1) \in X \subseteq\operatorname{conv}(X)$.
+            
+            If $0 < y < 1$, define $\hat{x}_j \coloneq x_j/y$ for all $j \in J$.
+            Since $(\mathbf{x},y) \in P$, we have
+            \begin{equation*}
+                0 \leq \hat{x}_j \leq d_j \quad \forall j \in J, \qquad \sum_{j \in J} \hat{x}_j \leq q
+            \end{equation*}
+            Therefore, $(\hat{\mathbf{x}},1)\in X$.
+            
+            We can write $(\mathbf{x},y) = y(\hat{\mathbf{x}},1) + (1-y)(\mathbf{0}_{|J|},0)$.
+            
+            Since $(\hat{\mathbf{x}},1)\in X$, $(\mathbf{0}_{|J|},0) \in X$, and $0 < y <1$, this is a (strict) convex combination of two points in $X$.
+            By the definition of convex hull, $(\mathbf{x},y) \in \operatorname{conv}(X)$.
+            
+            Therefore, $P \subseteq \operatorname{conv}(X)$. \qedhere
+        \end{itemize}
+    \end{proof}
+
+    \textbf{Comparison}: The strengthened formulation in (b) adds \(x_{ij} \leq d_jy_i\) for all \(i \in I\) and \(j \in J\). These are the same inequalities required for the single-facility convex hull \(\operatorname{conv}(X)\), together with the original capacity and non-negativity constraints. Thus, (CFL$^+$) describes the convex hull of each individual facility's feasible set, but not necessarily the convex hull of the full multi-facility problem.
+\end{enumerate}
+
+\newpage
+\appendix
+\subsection*{Appendix}
+\subsubsection*{Part (a) Experiments}
+\textbf{Pre-Experiment Predictions}: Before running the Pyomo/Gurobi implementation, we predict that:
+\begin{enumerate}
+    \item Disaggregated inequalities will tighten the LP relaxations and shrink branch-and-bound trees, especially as \texttt{ratio} increases (as larger $q_i$ potentially will let base LP solutions open less fractional $y_i$).
+    \item (\ref{mdl:CFL-C}) will have wider LP gaps than (\ref{mdl:CFL}) because the LP will exclusively open fractional large-sized facilities (i.e., $f_i^{(2)}/q_i^{(2)} \approx 0.8 f_i^{(1)}/q_i^{(1)}$).
+    \item (\ref{mdl:CFL-C}) will achieve IP cost savings when capacity is tight (i.e., $\texttt{ratio} = 2$), while largely coinciding with (\ref{mdl:CFL}) at loose capacities (i.e., $\texttt{ratio} \in \{4, 8\}$) where small-sizes already suffice.
+\end{enumerate}
+
+\textbf{Pyomo/Gurobi Output for Representative Instance ($\text{S}, \texttt{ratio} = 2, \text{seed} = 201$, total demand $1{,}601$)}
+\begin{itemize}
+    \item[(\ref{mdl:CFL})] $100$ rows, $1{,}620$ columns ($20$ binary), $3{,}220$ non-zeros. Root LP: $54{,}579.45$ (first five demand duals:
+    
+    $[32.25, 29.61, 31.05, 39.80, 31.11]$). IP optimum: $z^*_{\mathrm{IP}}(\mathrm{CFL}) = 57{,}298.29$ in $N_{\mathrm{CFL}} = 449$ nodes ($4{,}892$ simplex iterations, $0.13\text{ s}$); open sites: $\{1, 2, 4, 8, 10, 12, 16\}$. With disaggregated inequalities, (CFL$^+$) raises the LP bound to $55{,}907.72$ (closing $48.9\%$ of the gap; first five demand duals: $[30.61, 33.99, 29.47, 42.68, 34.47]$) and solves in $N_{\mathrm{CFL}^+} = 315$ nodes.
+    \item[(\ref{mdl:CFL-C})] $120$ rows, $1{,}640$ columns ($40$ binary), $3{,}280$ non-zeros. Root LP: $46{,}084.75$. IP optimum: $z^*_{\mathrm{IP}}(\text{CFL-C}) = 52{,}712.35$ ($8.00\%$ cheaper than (\ref{mdl:CFL})) in $N_{\text{CFL-C}} = 253$ nodes ($2{,}568$ simplex iterations, $0.05\text{ s}$); small sites: $\{1, 7\}$, large sites: $\{4, 16\}$. With modular disaggregated inequalities, (CFL-C$^+$) raises the LP bound to $50{,}751.86$ (closing $70.4\%$ of the gap) and solves in $N_{\text{CFL-C}^+} = 179$ nodes.
+\end{itemize}
+
+\begin{table}[h!]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|cc|ccccc|ccccc|}
+    \hline
+    Seed & $r$ & $z^*_{\mathrm{LP}}(\mathrm{CFL})$ & $z^*_{\mathrm{LP}}(\mathrm{CFL}^+)$ & $z^*_{\mathrm{IP}}(\mathrm{CFL})$ & $N_{\mathrm{CFL}}$ & $N_{\mathrm{CFL}^+}$ & $z^*_{\mathrm{LP}}(\text{CFL-C})$ & $z^*_{\mathrm{LP}}(\text{CFL-C}^+)$ & $z^*_{\mathrm{IP}}(\text{CFL-C})$ & $N_{\text{CFL-C}}$ & $N_{\text{CFL-C}^+}$ \\
+    \hline
+    201 & 2 & 54,579.45 & 55,907.72 & 57,298.29 & 449 & 315 & 46,084.75 & 50,751.86 & 52,712.35 & 253 & 179 \\
+    201 & 4 & 42,058.45 & 48,541.48 & 48,868.97 & 143 & 3   & 36,023.00 & 47,767.86 & 48,868.97 & 575 & 55  \\
+    201 & 8 & 33,163.61 & 47,686.03 & 47,960.15 & 223 & 15  & 28,836.72 & 46,898.38 & 47,960.15 & 695 & 46  \\
+    202 & 2 & 59,942.65 & 61,034.58 & 61,387.94 & 223 & 18  & 50,181.01 & 54,719.27 & 54,929.00 & 223 & 15  \\
+    202 & 4 & 45,739.03 & 51,009.97 & 51,117.58 & 103 & 15  & 38,972.18 & 50,971.16 & 51,117.58 & 695 & 15  \\
+    202 & 8 & 35,773.68 & 49,691.81 & 51,352.57 & 251 & 64  & 30,917.25 & 49,036.11 & 51,214.98 & 695 & 85  \\
+    203 & 2 & 53,621.51 & 55,084.32 & 55,269.22 & 143 & 183 & 45,320.47 & 50,369.79 & 52,113.65 & 339 & 290 \\
+    203 & 4 & 41,420.92 & 47,377.42 & 48,296.20 & 168 & 25  & 35,500.69 & 47,108.80 & 48,296.20 & 695 & 70  \\
+    203 & 8 & 32,690.29 & 46,854.75 & 47,055.11 & 298 & 12  & 28,456.59 & 46,693.75 & 47,055.11 & 695 & 26  \\
+    \hline
+\end{tabular}
+\caption{S ($|I|=20, |J|=80$) bounds and Gurobi node counts for Team 2 (Gurobi 14.0.0; \texttt{Presolve=0, Cuts=0, Heuristics=0}).}
+\end{table}
+\noindent\textbf{Analysis of Predictions vs. Results}: Predictions 1-3 are largely confirmed: base LP gaps widen from $2.35\%$-$4.75\%$ ($\texttt{ratio} = 2$) to $\approx 30.5\%$ ($\texttt{ratio} = 8$) for (\ref{mdl:CFL}) and from $8.64\%$-$13.04\%$ ($\texttt{ratio} = 2$) to $\approx 39.7\%$ ($\texttt{ratio} = 8$) for (\ref{mdl:CFL-C}); adding disaggregated inequalities reduces gaps to under $4.25\%$ everywhere and cuts node counts by $8\times$-$48\times$ at $\texttt{ratio} \in \{4,8\}$. Two minor departures from our predictions occurred and are informative:
+\begin{itemize}
+    \item On $(\text{seed}=203, \texttt{ratio}=2)$ for (\ref{mdl:CFL}), adding disaggregated inequalities lowered the LP gap from $2.98\%$ to $0.33\%$ yet {increased} nodes from $143$ to $183$. So, a tighter root bound does not strictly guarantee fewer nodes since changing the LP relaxation alters the fractional solution, branching order, and when plain branch and bound discovers an optimal incumbent solution.
+    \item On $(\text{seed}=202, \texttt{ratio}=8)$, (\ref{mdl:CFL-C}) still beat (\ref{mdl:CFL}) slightly ($51{,}214.98$ vs. $51{,}352.57$) by consolidating two nearby sites into a single large module despite the high overall capacity ratio.
+\end{itemize}
+
+\subsubsection*{Consistency Checks}
+Automated assertions in our code verified across all 9 instances (tolerance $10^{-5}$);
+\begin{enumerate}[label=\roman*.]
+    \item $z^*_{\mathrm{LP}}(\mathrm{CFL}) \le z^*_{\mathrm{LP}}(\mathrm{CFL}^+) \le z^*_{\mathrm{IP}}(\mathrm{CFL}) = z^*_{\mathrm{IP}}(\mathrm{CFL}^+)$,
+    \item $z^*_{\mathrm{LP}}(\text{CFL-C}) \le z^*_{\mathrm{LP}}(\text{CFL-C}^+) \le z^*_{\mathrm{IP}}(\text{CFL-C}) = z^*_{\mathrm{IP}}(\text{CFL-C}^+)$,
+    \item $z^*_{\mathrm{IP}}(\text{CFL-C}) \le z^*_{\mathrm{IP}}(\mathrm{CFL})$, and
+    \item every reported IP solution satisfies demand equalities, capacity bounds, $y_i^{(1)} + y_i^{(2)} \le 1$, and binary integrality.
+\end{enumerate}
+All checks passed.
+
+\subsubsection*{Group Contributions}
+\begin{itemize}[noitemsep]
+    \item All problems were solved collaboratively by the group. The group collectively reviewed the final results and report.
+    \item Brianna contributed to the formulation of the extension track and the proof and comparison for Part (c). She also participated in group discussions and verification of the solutions and output of code. 
+    \item Jiho participated in the group discussions, helped identify the constraints for the strengthened formulation in Part (a), and summarized the group’s discussion of the strengthened LP relaxations in Part (b).
+    \item Chuyun worked on the valid inequality and cutting plane analysis in Part (b) and the proof of Part (c) together, also participated in the group discussions and different formulations.
+    \item Utku worked on the formulation of the extension track, the valid inequality and cutting plane analysis in Part (b). He also participated in group discussions and verification of the solutions and output of code.
+\end{itemize}
+
+
+\subsubsection*{Acknowledgment of AI Usage}
+We used OpenAI ChatGPT (GPT 6) and Google Gemini (3 Pro) to draft and debug our code, and format the LaTeX report. All mathematical formulations, proofs, and computational results were independently derived or verified by the group. We also consulted the course lecture notes (A.\ Atamtürk, \emph{A Graduate Course in Mathematical Optimization}, 2026) for guidance on formulations.
+
+\end{document}
