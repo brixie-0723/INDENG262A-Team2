@@ -2,34 +2,43 @@
 
 INDENG 262A · Team 2 · Fall 2026
 
-We compare facility-location formulations and study how they affect bounds and solve times. Track C lets each site open with a small or large capacity module.
+We study which facilities to open and how to serve customers at minimum cost. In the base model, each site can open or stay closed. In Track C, each open site can have a small or large capacity module.
 
-## Build the report
+Run the commands below from the repository root with Python 3.10 or newer. Install dependencies with `python -m pip install -r requirements.txt`. The large instances require a full Gurobi license.
 
-From the repository root, compile the three [report sources](report/) with TeX Live and latexmk. This renders the tables and figures with the submitted values.
+## Part 1 — Build the models
+
+[cfl_data.py](cfl_data.py) generates the sites, customers, capacities and costs. [Team2_Part1.py](Team2_Part1.py) builds both models in Pyomo. Set `plus=True` to add the shipment bounds or `relax=True` to solve the LP relaxation. Run the script to print the small-instance objectives and node counts.
 
 ```sh
-mkdir -p build
-(cd report && latexmk -pdf -halt-on-error -outdir=../build Part1.tex Part2.tex Part3.tex)
+python Team2_Part1.py
 ```
 
-## Run the experiments
+## Part 2 — Compute lower bounds
 
-Use Python 3.10+ and a Gurobi license for the large instances. Install the dependencies with `python -m pip install -r requirements.txt`, then run the commands below from the repository root.
+[Team2_Part2_Submission.py](Team2_Part2_Submission.py) evaluates the Lagrangian bound and updates the demand multipliers with the subgradient method. Each command runs a different comparison.
 
-| Report section | Command |
-|---|---|
-| 1 · Formulations and node counts | `python Team2_Part1.py` |
-| 2(c) · Lagrangian bounds | `python Team2_Part2_Submission.py c` |
-| 2(d) · Shipment bounds and warm starts | `python Team2_Part2_Submission.py d --representative` (Track C); [base-model results](part2d_results.csv) and [large-instance Gurobi results](results/part2/part2d_L_gurobi.csv) |
-| 2(e) · Capacity knapsack | `python Team2_Part2_Submission.py e --verify-milp` |
-| 3(a) · LP gaps | `PYTHONPATH=. python supplementary/pyomo/Team2_Part3.py --part a --families S L` |
-| 3(b–e) · Branch-and-bound comparisons and traces | `python Team2_Part3.py --output build/benchmark` |
-| 3(f) · Scaling | `PYTHONPATH=. python supplementary/pyomo/Team2_Part3.py --part f --tl-f 60` |
+```sh
+python Team2_Part2_Submission.py c                     # Compare Lagrangian, LP and integer bounds
+python Team2_Part2_Submission.py d --representative    # Compare cold and warm starts for Track C
+python Team2_Part2_Submission.py e --verify-milp       # Add the capacity constraint and check the knapsack solution
+```
 
-The [Part 3 data](evidence/) include the LP objectives, branch-and-bound runs, three node traces, and scaling sweep. For the performance tables, use the 648 rows marked `attempt = original` in [benchmark_runs.csv](evidence/benchmark_runs.csv). Longer retries supplied integer reference values. Fresh runs can give different timings and node counts.
+The [full sweep](part2d_results.csv) and [additional Part 2 runs](results/part2/) contain the saved bounds.
 
-Check the saved results without running the solver:
+## Part 3 — Compare search strategies
+
+[Team2_Part3.py](Team2_Part3.py) runs the baseline and eight variations covering heuristics, branching, feasible starts, search focus and cuts. It records node counts, times and bounds. The [LP and scaling runner](supplementary/pyomo/Team2_Part3.py) handles parts (a) and (f).
+
+```sh
+PYTHONPATH=. python supplementary/pyomo/Team2_Part3.py --part a --families S L
+python Team2_Part3.py --output build/benchmark
+PYTHONPATH=. python supplementary/pyomo/Team2_Part3.py --part f --tl-f 60
+```
+
+The [saved results](evidence/) include the LP objectives, three search traces and the scaling sweep. In [benchmark_runs.csv](evidence/benchmark_runs.csv), use the 648 rows marked `attempt = original` to compare settings. The retry rows supply additional integer reference values.
+
+To check the saved bounds and runs without starting the solver:
 
 ```sh
 python3 -m unittest discover -s tests -v
