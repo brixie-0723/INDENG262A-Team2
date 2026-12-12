@@ -331,6 +331,10 @@ def capped_dual_optimum(inst):
 
 def run_instance(fam, seed, ratio):
     """Part (d). Compare capped and uncapped Track C bounds with both starts."""
+    return track_c_start_comparison(fam, seed, ratio, subgradient_method)
+
+
+def track_c_start_comparison(fam, seed, ratio, subgradient):
     from Team2_Part1 import build_cfl_track_c
 
     inst = family(fam, ratio=ratio, seed=seed)
@@ -340,11 +344,11 @@ def run_instance(fam, seed, ratio):
                capped_dual_optimum=capped_dual_optimum(inst))
 
     for label, capped in (("capped", True), ("uncapped", False)):
-        best, _, _, _ = subgradient_method(
+        best, _, _, _ = subgradient(
             inst, track_c=True, use_d_bound=capped, max_iter=cold_budget(fam)
         )
         # Start both variants at the LP+ demand multipliers.
-        warm_best, first, norm, _ = subgradient_method(
+        warm_best, first, norm, _ = subgradient(
             inst, track_c=True, use_d_bound=capped, lam0=prices, max_iter=150
         )
         row.update({
@@ -584,7 +588,7 @@ def run_e_family(fam, seeds, ratios, iterations=1000, theta=0.25, verify_milp=Fa
     return results
 
 
-def run_d(args):
+def run_d(args, evaluate=run_instance):
     directory = Path(__file__).resolve().parent
     license_file = directory / "gurobi.lic"
     if license_file.is_file():
@@ -594,7 +598,7 @@ def run_d(args):
     )
     rows = []
     for fam, seed, ratio in cases:
-        rows.append(run_instance(fam, seed, ratio))
+        rows.append(evaluate(fam, seed, ratio))
         print(f"Completed {fam}, seed {seed}, ratio {ratio}", flush=True)
     filename = "Team2_Part2d_representative.csv" if args.representative else "Team2_Part2d_results.csv"
     with (directory / filename).open("w", newline="") as out:

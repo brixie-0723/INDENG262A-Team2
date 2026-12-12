@@ -1,34 +1,11 @@
 # -*- coding: utf-8 -*-
 import pyomo.environ as pyo
 from cfl_data import family
-from cfl_model import solve
+from cfl_model import build_cfl as build_base_model, solve
 
 
 def build_cfl(inst, plus=False, relax=False):
-    # Base (CFL) or strengthened (CFL+) formulation.
-    M = pyo.ConcreteModel()
-    M.I = pyo.Set(initialize=inst['I'])
-    M.J = pyo.Set(initialize=inst['J'])
-    M.y = pyo.Var(M.I, bounds=(0, 1), within=pyo.Reals if relax else pyo.Binary)
-    M.x = pyo.Var(M.I, M.J, within=pyo.NonNegativeReals)
-
-    M.obj = pyo.Objective(
-        expr=sum(inst['f'][i] * M.y[i] for i in M.I)
-        + sum(inst['c'][i, j] * M.x[i, j] for i in M.I for j in M.J)
-    )
-    M.demand = pyo.Constraint(
-        M.J, rule=lambda M, j: sum(M.x[i, j] for i in M.I) == inst['d'][j]
-    )
-    M.capacity = pyo.Constraint(
-        M.I, rule=lambda M, i: sum(M.x[i, j] for j in M.J) <= inst['q'][i] * M.y[i]
-    )
-    if plus:
-        M.vub = pyo.Constraint(
-            M.I, M.J, rule=lambda M, i, j: M.x[i, j] <= inst['d'][j] * M.y[i]
-        )
-    if relax:
-        M.dual = pyo.Suffix(direction=pyo.Suffix.IMPORT)
-    return M
+    return build_base_model(inst, relax=relax, plus=plus)
 
 
 def build_cfl_track_c(inst, plus=False, relax=False):
