@@ -33,12 +33,9 @@ The scripts share an [instance generator](src/cfl_data.py) and [solver settings]
 
 Check the saved results with `python -m unittest discover -s tests -v`.
 
+### Report data
 
-### Reproducing the report from saved results
-
-- **Part 1:** [part1_results.csv](results/part1/part1_results.csv) preserves the original results reported for Family S, including the node counts. Use it for the report table. A fresh run of `src/part1.py` recomputes the objectives and may explore a different number of nodes.
-- **Part 2:** Use the [saved bounds and warm-start data](results/part2/) for the corresponding tables. For a full rerun of (d), omit `--representative`. To run (e) across all cases, add `--all`.
-- **Part 3(a–e):** Use Brianna’s [benchmark data](results/part3/benchmark_runs.csv). For (a), group by family, seed, ratio, and formulation and use `lp_bound`, `ip_reference`, and `integrality_gap`. For (b–e), compare the original attempts and use the saved reference values for gaps. For the (d) figure, plot `incumbent` and `best_bound` against `nodes` from the three `S_r2_s201_CFL_*.csv` traces in [results/part3](results/part3/).
-- **Part 3(f):** Use Utku’s [60-second scaling results](results/part3/part3f_scaling.csv). Plot `nodes` and `time` against `m` by model on logarithmic y-axes, and add `enum_2m` to the nodes panel.
-
-The `part3_lp_scaling.py` commands above remain the independent LP check for (a) and the scaling rerun for (f). The saved CSVs reproduce the reported values and plots. Files under `results/part3/supplementary/` document independent runs.
+- **Part 1:** [Original report results](results/part1/part1_results.csv).
+- **Part 2:** [Bounds and warm-start tables](results/part2/).
+- **Part 3(a–e):** [Brianna’s benchmark CSV](results/part3/benchmark_runs.csv). Use the saved integer reference for (a) and the original runs for (b–e). For (d), plot incumbent and best bound against nodes using the three `S_r2_s201_CFL_*.csv` traces.
+- **Part 3(f):** [Utku’s 60-second runs](results/part3/part3f_scaling.csv). Plot nodes and time against site count on log y-axes, with `enum_2m` on the nodes plot.
