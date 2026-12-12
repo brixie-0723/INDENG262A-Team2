@@ -181,7 +181,7 @@ def exported_model(model):
 
 
 def saved_lp_bounds():
-    path = Path(__file__).with_name("part2d_results.csv")
+    path = Path(__file__).resolve().parents[1] / "results/part2/part2d_results.csv"
     bounds = {}
     with path.open(newline="") as stream:
         for row in csv.DictReader(stream):
@@ -198,7 +198,7 @@ def saved_lp_bounds():
 
 def benchmark_case(inst, formulation, runs, tag, output, settings, z_lp, representative):
     import gurobipy as gp
-    from Team2_Part1 import build_cfl, build_cfl_track_c
+    from part1 import build_cfl, build_cfl_track_c
     track_c = "-C" in formulation
     build = build_cfl_track_c if track_c else build_cfl
     model = build(inst, plus=formulation.endswith("+"))

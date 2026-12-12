@@ -262,7 +262,7 @@ def lp_benchmarks(inst, builder):
 def run_family(fam, seeds=(201, 202, 203), ratios=(2, 4, 8), time_limit=60):
     """Part (c). Compare the subgradient bounds with LP, LP+ and IP."""
     from cfl_model import solve
-    from Team2_Part1 import build_cfl, build_cfl_track_c
+    from part1 import build_cfl, build_cfl_track_c
 
     print(f"\n==================== FAMILY {fam} ====================")
     max_it = cold_budget(fam)
@@ -309,7 +309,7 @@ def capped_dual_optimum(inst):
     """Use a separate shipment bound for each module and allow one module per site."""
     import pyomo.environ as pyo
     from cfl_model import solve
-    from Team2_Part1 import build_cfl
+    from part1 import build_cfl
 
     sites = inst["I"]
     count = len(sites)
@@ -335,7 +335,7 @@ def run_instance(fam, seed, ratio):
 
 
 def track_c_start_comparison(fam, seed, ratio, subgradient):
-    from Team2_Part1 import build_cfl_track_c
+    from part1 import build_cfl_track_c
 
     inst = family(fam, ratio=ratio, seed=seed)
     ordinary_lp, lp_plus, prices = lp_benchmarks(inst, build_cfl_track_c)

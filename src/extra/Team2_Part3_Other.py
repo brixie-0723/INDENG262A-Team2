@@ -16,7 +16,7 @@ from pathlib import Path
 import numpy as np
 
 from cfl_data import family
-from Team2_Part3 import (
+from part3_lp_scaling import (
     BASE_DIR,
     OUT_DIR,
     heuristic_mip_start,

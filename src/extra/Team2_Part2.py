@@ -4,7 +4,7 @@ import numpy as np
 import pyomo.environ as pyo
 from cfl_data import family
 from cfl_model import solve
-from Team2_Part1 import build_cfl, build_cfl_track_c
+from part1 import build_cfl, build_cfl_track_c
 
 
 def eval_cfl_lagrangian(lam, f, q, d, C, use_d_bound=True, use_knapsack=False):

@@ -5,7 +5,7 @@ import os
 from collections import defaultdict
 from pathlib import Path
 
-import Team2_Part3 as bench
+import part3 as bench
 from cfl_model import GUROBI_SETTINGS
 
 

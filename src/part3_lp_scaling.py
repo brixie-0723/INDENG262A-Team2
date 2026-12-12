@@ -3,10 +3,10 @@
 LP gaps, branch and bound, branching/node selection, cut generation, and scaling.
 
 Examples:
-    python Team2_Part3.py --families S --part all          # Fast full test on Family S (~2 min)
-    python Team2_Part3.py --families L --part b --tl-l 60  # Run Part 3(b) on Family L
-    python Team2_Part3.py --part f --tl-f 60               # Run Part 3(f) scaling + plot
-    python Team2_Part3.py --part all --families S L        # Full suite (auto-resumes CSVs)
+    python src/part3_lp_scaling.py --families S --part all          # Fast full test on Family S (~2 min)
+    python src/part3_lp_scaling.py --families L --part b --tl-l 60  # Run Part 3(b) on Family L
+    python src/part3_lp_scaling.py --part f --tl-f 60               # Run Part 3(f) scaling + plot
+    python src/part3_lp_scaling.py --part all --families S L        # Full suite (auto-resumes CSVs)
 """
 import argparse
 import csv
@@ -26,7 +26,7 @@ from scipy.sparse import csc_matrix
 
 from cfl_data import family, generate
 from cfl_model import GUROBI_SETTINGS
-from Team2_Part1 import build_cfl, build_cfl_track_c, check_feasibility
+from part1 import build_cfl, build_cfl_track_c, check_feasibility
 
 BASE_DIR = Path(__file__).resolve().parent
 OUT_DIR = BASE_DIR / "part3_outputs"

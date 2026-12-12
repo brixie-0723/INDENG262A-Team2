@@ -6,7 +6,7 @@ python Team2_Part2d.py --representative  # the two instances in the report
 import argparse
 
 from Team2_Part2 import subgradient_method
-from Team2_Part2_Submission import capped_dual_optimum, run_d, track_c_start_comparison
+from part2 import capped_dual_optimum, run_d, track_c_start_comparison
 
 
 def run_instance(fam, seed, ratio):

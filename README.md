@@ -2,44 +2,33 @@
 
 INDENG 262A · Team 2 · Fall 2026
 
-We study which facilities to open and how to serve customers at minimum cost. In the base model, each site can open or stay closed. In Track C, each open site can have a small or large capacity module.
+We compare facility-location models in which each site can open, stay closed, or, in Track C, open at one of two sizes.
 
-Run the commands below from the repository root with Python 3.10 or newer. Install dependencies with `python -m pip install -r requirements.txt`. The large instances require a full Gurobi license.
+## Code
 
-## Part 1 — Build the models
+Run these commands from the repository root with Python 3.10+ and Gurobi. Install the Python packages with `python -m pip install -r requirements.txt`.
 
-[cfl_data.py](cfl_data.py) generates the sites, customers, capacities and costs. [Team2_Part1.py](Team2_Part1.py) builds both models in Pyomo. Set `plus=True` to add the shipment bounds or `relax=True` to solve the LP relaxation. Run the script to print the small-instance objectives and node counts.
-
-```sh
-python Team2_Part1.py
-```
-
-## Part 2 — Compute lower bounds
-
-[Team2_Part2_Submission.py](Team2_Part2_Submission.py) evaluates the Lagrangian bound and updates the demand multipliers with the subgradient method. Each command runs a different comparison.
+| Part | Script | What it does |
+|---|---|---|
+| 1 | [part1.py](src/part1.py) | Builds the base and Track C models and compares their LP and integer solutions. |
+| 2 | [part2.py](src/part2.py) | Computes Lagrangian bounds and compares starting multipliers and capacity constraints. |
+| 3(b–e) | [part3.py](src/part3.py) | Compares nine branch-and-bound settings and records the search traces. |
+| 3(a, f) | [part3_lp_scaling.py](src/part3_lp_scaling.py) | Runs the independent LP check and the 60-second scaling experiment. |
 
 ```sh
-python Team2_Part2_Submission.py c                     # Compare Lagrangian, LP and integer bounds
-python Team2_Part2_Submission.py d --representative    # Compare cold and warm starts for Track C
-python Team2_Part2_Submission.py e --verify-milp       # Add the capacity constraint and check the knapsack solution
+python src/part1.py
+python src/part2.py c
+python src/part2.py d --representative
+python src/part2.py e --verify-milp
+python src/part3_lp_scaling.py --part a --families S L
+python src/part3.py --output build/benchmark
+python src/part3_lp_scaling.py --part f --tl-f 60
 ```
 
-The [full sweep](part2d_results.csv) and [additional Part 2 runs](results/part2/) contain the saved bounds.
+The scripts share an [instance generator](src/cfl_data.py) and [solver settings](src/cfl_model.py). Earlier implementations and retry scripts are in [src/extra](src/extra/); run those with `PYTHONPATH=src`. Exploratory notebooks are in [notebooks](notebooks/).
 
-## Part 3 — Compare search strategies
+## Saved results
 
-[Team2_Part3.py](Team2_Part3.py) runs the baseline and eight variations covering heuristics, branching, feasible starts, search focus and cuts. It records node counts, times and bounds. The [LP and scaling runner](supplementary/pyomo/Team2_Part3.py) handles parts (a) and (f).
+[Part 2](results/part2/) contains the saved bounds and warm-start comparisons. [Part 3](results/part3/) contains the LP objectives, benchmark runs, node traces and scaling data. Use the 648 rows marked `attempt = original` in [benchmark_runs.csv](results/part3/benchmark_runs.csv) for comparisons across solver settings.
 
-```sh
-PYTHONPATH=. python supplementary/pyomo/Team2_Part3.py --part a --families S L
-python Team2_Part3.py --output build/benchmark
-PYTHONPATH=. python supplementary/pyomo/Team2_Part3.py --part f --tl-f 60
-```
-
-The [saved results](evidence/) include the LP objectives, three search traces and the scaling sweep. In [benchmark_runs.csv](evidence/benchmark_runs.csv), use the 648 rows marked `attempt = original` to compare settings. The retry rows supply additional integer reference values.
-
-To check the saved bounds and runs without starting the solver:
-
-```sh
-python3 -m unittest discover -s tests -v
-```
+Check the saved results with `python -m unittest discover -s tests -v`.

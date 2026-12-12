@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "src"))
 
 from check_results import check
 
@@ -15,7 +15,7 @@ class ReportBounds(unittest.TestCase):
         check()
 
     def test_lp_and_lagrangian_bounds(self):
-        with (ROOT / "part2d_results.csv").open(newline="") as stream:
+        with (ROOT / "results/part2/part2d_results.csv").open(newline="") as stream:
             cases = list(csv.DictReader(stream))
         self.assertEqual(len(cases), 36)
         for row in cases:

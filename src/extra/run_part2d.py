@@ -16,7 +16,7 @@ from scipy.sparse import coo_matrix, vstack
 from cfl_data import family
 from Team2_Part2 import subgradient_method as subgradient
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[2] / "results/part2"
 
 
 # Published integer optima from Table 1 of Team 2's Part 1 report.
@@ -309,7 +309,7 @@ def full_ip(inst, track, incumbent, seconds=120):
 
 
 def gurobi_small(inst, track):
-    from Team2_Part1 import build_cfl, build_cfl_track_c
+    from part1 import build_cfl, build_cfl_track_c
     from cfl_model import solve
 
     builder = build_cfl_track_c if track else build_cfl

@@ -2,14 +2,18 @@
 
 import csv
 import json
+import sys
 from itertools import product
 from pathlib import Path
 
-from Team2_Part3 import MODELS, RUNS
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+from part3 import MODELS, RUNS
 
 
 def read(name):
-    with (Path(__file__).parent / "evidence" / name).open(newline="") as stream:
+    with (ROOT / "results/part3" / name).open(newline="") as stream:
         return list(csv.DictReader(stream))
 
 
